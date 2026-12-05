@@ -4,8 +4,8 @@ import random
 import time
 
 #variables
-WIDTH, HEIGHT = 50, 50
-pixels_per_tile = 15
+WIDTH, HEIGHT = 25, 25
+pixels_per_tile = 30
 snake_length = 1
 snake_body = []
 snake_head_x, snake_head_y = WIDTH // 2, HEIGHT // 2
@@ -91,13 +91,13 @@ if __name__ == "__main__":
                 exit()
             if event.type == pygame.KEYDOWN:
                 queued_direction = None
-                if event.key == pygame.K_UP:
+                if event.key == pygame.K_UP or pygame.K_w:
                     queued_direction = "UP"
-                elif event.key == pygame.K_DOWN:
+                elif event.key == pygame.K_DOWN or pygame.K_s:
                     queued_direction = "DOWN"
-                elif event.key == pygame.K_LEFT:
+                elif event.key == pygame.K_LEFT or pygame.K_a:
                     queued_direction = "LEFT"
-                elif event.key == pygame.K_RIGHT:
+                elif event.key == pygame.K_RIGHT or pygame.K_d:
                     queued_direction = "RIGHT"
                 if queued_direction and not is_opposite_direction(direction, queued_direction):
                     next_direction = queued_direction
