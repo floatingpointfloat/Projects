@@ -91,13 +91,13 @@ if __name__ == "__main__":
                 exit()
             if event.type == pygame.KEYDOWN:
                 queued_direction = None
-                if event.key == pygame.K_UP or pygame.K_w:
+                if event.key == pygame.K_UP or event.key == pygame.K_w:
                     queued_direction = "UP"
-                elif event.key == pygame.K_DOWN or pygame.K_s:
+                elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
                     queued_direction = "DOWN"
-                elif event.key == pygame.K_LEFT or pygame.K_a:
+                elif event.key == pygame.K_LEFT or event.key == pygame.K_a:
                     queued_direction = "LEFT"
-                elif event.key == pygame.K_RIGHT or pygame.K_d:
+                elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
                     queued_direction = "RIGHT"
                 if queued_direction and not is_opposite_direction(direction, queued_direction):
                     next_direction = queued_direction
