@@ -15,6 +15,9 @@ snake = snake()
 
 colors = ["#A6E3A1", "#40A02B", "#F38BA8"]
 
+global start_time
+start_time = time.time()
+
 
 def get_inputs():
     keys = pygame.key.get_pressed()
@@ -38,6 +41,7 @@ def get_inputs():
                 snake.request_direction_change(direction="RIGHT")
             if event.key == pygame.K_SPACE or event.key == pygame.K_r:
                 snake.reset()
+                start_time = time.time()
 
 
 def render():
@@ -83,8 +87,9 @@ def render():
     )
 
 
-def is_tick(start_time, elapsed_time, tick_time):
-    if elapsed_time - start_time > tick_time:
+def is_tick(start_time=start_time, tick_time=snake.time_per_tick):
+    if time.time() - start_time > tick_time:
+        start_time = time.time()
         return True
     else:
         return False
