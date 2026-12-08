@@ -5,6 +5,7 @@ game_width, game_height = 30, 30
 center = [game_width // 2, game_height // 2]
 matrix = np.zeros((game_width, game_height), dtype=np.int8)
 directions = ["UP", "DOWN", "LEFT", "RIGHT"]
+opposites = {"UP": "DOWN", "DOWN": "UP", "LEFT": "RIGHT", "RIGHT": "LEFT"}
 
 
 class snake:
@@ -40,7 +41,9 @@ class snake:
         ):
             return True
 
-    def move(self, grow=False, direction=None):
+    def move(self, grow=False):
+        direction = self.direction
+
         if direction is None:
             raise RuntimeError("No direction has been given")
 
@@ -65,26 +68,27 @@ class snake:
             self.matrix[self.head_pos[0]][self.head_pos[1]] = 1
             # do not remove the last element, this caused the growing
 
-    def new_apple(self):
+    def new_apple(self) -> list:
         while (
             True
         ):  # try to find positions until an empty slot on the board has been found
             new_pos = [
-                random.randint(0, self.game_width),
-                random.randint(0, self.game_height),
+                random.randint(0, self.game_width - 1),
+                random.randint(0, self.game_height - 1),
             ]
 
             if self.matrix[new_pos[0]][new_pos[1]] == 0:
                 self.matrix[new_pos[0]][new_pos[1]] == 2
                 self.apple_pos = new_pos
                 break
+        return new_pos
 
     def apple_eaten(self):
         if self.apple_pos == self.head_pos:
             return True
 
     def request_direction_change(self, new_direction):
-        if new_direction == self.direction:
+        if new_direction == opposites[self.direction]:
             return
         self.queued_direction = new_direction
 
