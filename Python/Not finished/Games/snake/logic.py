@@ -2,33 +2,48 @@ import numpy as np
 import random
 
 game_width, game_height = 30, 30
-center = [game_width//2, game_height//2]
+center = [game_width // 2, game_height // 2]
 matrix = np.zeros((game_width, game_height), dtype=np.int8)
+directions = ["UP", "DOWN", "LEFT", "RIGHT"]
+
 
 class snake:
-    def __init__(self, game_width=game_width, game_height=game_height, center=center, matrix=matrix):
-        self.game_width=game_width
-        self.game_height=game_height
-        self.center=center
+    def __init__(
+        self,
+        game_width=game_width,
+        game_height=game_height,
+        center=center,
+        matrix=matrix,
+    ):
+        self.game_width = game_width
+        self.game_height = game_height
+        self.center = center
         self.head_pos = center
-        self.matrix=matrix
+        self.matrix = matrix
         self.positions = []
         self.length = 1
         self.grow = False
-        self.apple_pos = []
-        
+        self.apple_pos = self.new_apple()
+        self.direction = random.choice(directions)
+        self.queued_direction = None
+
     def is_collision(self):
         if len(self.positions) != len(set(self.positions)):
-            return True #two identical positions mean a collision with the body of the snake     
-        
-        if self.head_pos[0] < 0 or self.head_pos[0] > self.game_width or self.head_pos[1] < 0 or self.head_pos[1] > self.game_height:
+            return True  # two identical positions mean a collision with the body of the snake
+
+        if (
+            self.head_pos[0] < 0
+            or self.head_pos[0] > self.game_width
+            or self.head_pos[1] < 0
+            or self.head_pos[1] > self.game_height
+        ):
             return True
-        
+
     def move(self, grow=False, direction=None):
         if direction is None:
             raise RuntimeError("No direction has been given")
-        
-        #expected directions: UP, DOWN, LEFT, RIGHT
+
+        # expected directions: UP, DOWN, LEFT, RIGHT
         if direction == "UP":
             self.head_pos[1] -= 1
         elif direction == "DOWN":
@@ -37,27 +52,37 @@ class snake:
             self.head_pos[0] -= 1
         elif direction == "RIGHT":
             self.head_pos[0] += 1
-            
-        self.positions.insert(0, self.head_pos)            
-        
+
+        self.positions.insert(0, self.head_pos)
+
         if not grow:
             self.matrix[self.head_pos[0]][self.head_pos[1]] = 1
             self.matrix[self.positions[-1][0]][self.positions[-1][1]] = 0
-            #remove last element
+            # remove last element
             self.positions.pop()
         elif grow:
             self.matrix[self.head_pos[0]][self.head_pos[1]] = 1
-            #do not remove the last element, this caused the growing
-            
+            # do not remove the last element, this caused the growing
+
     def new_apple(self):
-        while True: #try to find positions until an empty slot on the board has been found
-            new_pos = [random.randint(0, self.game_width), random.randint(0, self.game_height)]
-            
+        while (
+            True
+        ):  # try to find positions until an empty slot on the board has been found
+            new_pos = [
+                random.randint(0, self.game_width),
+                random.randint(0, self.game_height),
+            ]
+
             if self.matrix[new_pos[0]][new_pos[1]] == 0:
                 self.matrix[new_pos[0]][new_pos[1]] == 2
                 self.apple_pos = new_pos
                 break
-            
+
     def apple_eaten(self):
         if self.apple_pos == self.head_pos:
             return True
+
+    def request_direction_change(self, direction):
+        if direction == self.direction:
+            return
+        self.queued_direction = direction

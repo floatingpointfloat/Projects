@@ -12,30 +12,69 @@ clock = pygame.time.Clock()
 
 snake = snake()
 
-colors = []
+colors = ["#A6E3A1", "#40A02B", "#F38BA8"]
+
 
 def get_inputs():
     keys = pygame.key.get_pressed()
     for key in keys:
         pass
-    
+
     for event in pygame.event.get():
-        if event.type == pygame.QUIT or (event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+        if event.type == pygame.QUIT or (
+            event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
+        ):
             pygame.quit()
             exit()
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_UP or event.key == pygame.K_w:
-                pass
+                snake.request_direction_change(direction="UP")
             if event.key == pygame.K_DOWN or event.key == pygame.K_s:
-                pass
+                snake.request_direction_change(direction="DOWN")
             if event.key == pygame.K_LEFT or event.key == pygame.K_a:
-                pass
+                snake.request_direction_change(direction="LEFT")
             if event.key == pygame.K_RIGHT or event.key == pygame.K_d:
-                pass
-            
+                snake.request_direction_change(direction="RIGHT")
+
+
 def render():
-    screen.fill((0, 0, 0)) # reset the screen to a black color
-    
-    # for x in game_width:
-    #     for y in game_height:
-    #         pygame.draw.rect(screen, )
+    screen.fill((0, 0, 0))  # reset the screen to a black color
+
+    # drawing the snake
+    for idx, pos in enumerate(snake.positions):
+        if idx == 0:
+            pygame.draw.rect(
+                screen,
+                colors[1],
+                (
+                    pos[0] * PIXELS_PER_TILE,
+                    pos[1] * PIXELS_PER_TILE,
+                    PIXELS_PER_TILE,
+                    PIXELS_PER_TILE,
+                ),
+                border_radius=3,
+            )
+        else:
+            pygame.draw.rect(
+                screen,
+                colors[0],
+                (
+                    pos[0] * PIXELS_PER_TILE,
+                    pos[1] * PIXELS_PER_TILE,
+                    PIXELS_PER_TILE,
+                    PIXELS_PER_TILE,
+                ),
+                border_radius=3,
+            )
+
+    # drawing the apple
+    pygame.draw.rect(
+        screen,
+        colors[2],
+        (
+            snake.apple_pos[0] * PIXELS_PER_TILE,
+            snake.apple_pos[1] * PIXELS_PER_TILE,
+            PIXELS_PER_TILE,
+            PIXELS_PER_TILE,
+        ),
+    )
