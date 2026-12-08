@@ -20,12 +20,13 @@ class snake:
         self.center = center
         self.head_pos = center
         self.matrix = matrix
-        self.positions = []
+        self.positions = [self.head_pos]
         self.length = 1
         self.grow = False
         self.apple_pos = self.new_apple()
         self.direction = random.choice(directions)
         self.queued_direction = None
+        self.time_per_tick = 0.5
 
     def is_collision(self):
         if len(self.positions) != len(set(self.positions)):
@@ -82,7 +83,25 @@ class snake:
         if self.apple_pos == self.head_pos:
             return True
 
-    def request_direction_change(self, direction):
-        if direction == self.direction:
+    def request_direction_change(self, new_direction):
+        if new_direction == self.direction:
             return
-        self.queued_direction = direction
+        self.queued_direction = new_direction
+
+    def change_direction(self):
+        self.direction = self.queued_direction
+
+    def reset(self):
+        self.matrix = np.zeros((game_width, game_height), dtype=np.int8)
+        self.center = [game_width // 2, game_height // 2]
+        self.head_pos = self.center
+        self.positions = [self.head_pos]
+        self.length = 1
+        self.grow = False
+        self.apple_pos = self.new_apple()
+        self.direction = random.choice(directions)
+        self.queued_direction = None
+        self.time_per_tick = 0.5
+
+    def increase_speed(self):
+        self.time_per_tick = self.time_per_tick * 0.9

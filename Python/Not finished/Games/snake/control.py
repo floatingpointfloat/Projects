@@ -1,6 +1,7 @@
 import pygame
 from logic import snake, game_height, game_width
 from sys import exit
+import time
 
 WIDTH, HEIGHT = 500, 500
 PIXELS_PER_TILE = WIDTH // game_width
@@ -35,6 +36,8 @@ def get_inputs():
                 snake.request_direction_change(direction="LEFT")
             if event.key == pygame.K_RIGHT or event.key == pygame.K_d:
                 snake.request_direction_change(direction="RIGHT")
+            if event.key == pygame.K_SPACE or event.key == pygame.K_r:
+                snake.reset()
 
 
 def render():
@@ -78,3 +81,10 @@ def render():
             PIXELS_PER_TILE,
         ),
     )
+
+
+def is_tick(start_time, elapsed_time, tick_time):
+    if elapsed_time - start_time > tick_time:
+        return True
+    else:
+        return False
