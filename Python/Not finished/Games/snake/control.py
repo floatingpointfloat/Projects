@@ -3,7 +3,7 @@ from logic import snake, game_height, game_width
 from sys import exit
 import time
 
-WIDTH, HEIGHT = 500, 500
+WIDTH, HEIGHT = 700, 700
 PIXELS_PER_TILE = WIDTH // game_width
 
 pygame.init()
@@ -19,7 +19,7 @@ global start_time
 start_time = time.time()
 
 
-def get_inputs():
+def get_inputs_running():
     keys = pygame.key.get_pressed()
     for key in keys:
         pass
@@ -32,13 +32,13 @@ def get_inputs():
             exit()
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_UP or event.key == pygame.K_w:
-                snake.request_direction_change(direction="UP")
+                snake.request_direction_change(new_direction="UP")
             if event.key == pygame.K_DOWN or event.key == pygame.K_s:
-                snake.request_direction_change(direction="DOWN")
+                snake.request_direction_change(new_direction="DOWN")
             if event.key == pygame.K_LEFT or event.key == pygame.K_a:
-                snake.request_direction_change(direction="LEFT")
+                snake.request_direction_change(new_direction="LEFT")
             if event.key == pygame.K_RIGHT or event.key == pygame.K_d:
-                snake.request_direction_change(direction="RIGHT")
+                snake.request_direction_change(new_direction="RIGHT")
             if event.key == pygame.K_SPACE or event.key == pygame.K_r:
                 snake.reset()
                 start_time = time.time()
@@ -85,6 +85,10 @@ def render():
             PIXELS_PER_TILE,
         ),
     )
+
+    pygame.display.flip()
+
+    clock.tick(60)
 
 
 def is_tick(start_time=start_time, tick_time=snake.time_per_tick):

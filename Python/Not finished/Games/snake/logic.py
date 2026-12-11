@@ -26,6 +26,7 @@ class snake:
         self.grow = False
         self.apple_pos = self.new_apple()
         self.direction = random.choice(directions)
+        print(self.direction)  # debug
         self.queued_direction = None
         self.time_per_tick = 0.5
 

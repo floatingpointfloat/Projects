@@ -5,9 +5,10 @@ grow = False
 running = True
 if __name__ == "__main__":
     while True:
-        get_inputs()
 
         if running:
+            get_inputs_running()
+
             if is_tick():
                 snake.change_direction()
 
