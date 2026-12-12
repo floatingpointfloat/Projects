@@ -31,7 +31,9 @@ class snake:
         self.time_per_tick = 0.5
 
     def is_collision(self):
-        if len(self.positions) != len(set(self.positions)):
+        if len(self.positions) != len(
+            set(self.positions)
+        ):  # unhashable type list needs to be changed - convert list into tuples
             return True  # two identical positions mean a collision with the body of the snake
 
         if (
