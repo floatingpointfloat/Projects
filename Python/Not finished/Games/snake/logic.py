@@ -31,24 +31,30 @@ class snake:
         self.time_per_tick = 0.5
 
     def is_collision(self):
-        if len(self.positions) != len(
-            set(self.positions)
-        ):  # unhashable type list needs to be changed - convert list into tuples
+        positions = []
+        for (
+            pos
+        ) in (
+            self.positions
+        ):  # makes it so the list can be converted into a set - that isn't possible with lists of lists
+            positions.append(tuple(pos))
+
+        if len(positions) != len(set(positions)):
             return True  # two identical positions mean a collision with the body of the snake
 
         if (
             self.head_pos[0] < 0
-            or self.head_pos[0] > self.game_width
+            or self.head_pos[0] >= self.game_width
             or self.head_pos[1] < 0
-            or self.head_pos[1] > self.game_height
+            or self.head_pos[1] >= self.game_height
         ):
             return True
 
     def move(self, grow=False):
         direction = self.direction
 
-        if direction is None:
-            raise RuntimeError("No direction has been given")
+        # if direction is None:
+        #     raise RuntimeError("No direction has been given")
 
         # expected directions: UP, DOWN, LEFT, RIGHT
         if direction == "UP":
@@ -96,7 +102,9 @@ class snake:
         self.queued_direction = new_direction
 
     def change_direction(self):
-        self.direction = self.queued_direction
+        if self.queued_direction is not None:
+            self.direction = self.queued_direction
+            self.queued_direction = None
 
     def reset(self):
         self.matrix = np.zeros((game_width, game_height), dtype=np.int8)
