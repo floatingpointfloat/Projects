@@ -19,7 +19,7 @@ class snake:
         self.game_width = game_width
         self.game_height = game_height
         self.center = center
-        self.head_pos = center
+        self.head_pos = center.copy()
         self.matrix = matrix
         self.positions = [self.head_pos]
         self.length = 1
@@ -66,7 +66,7 @@ class snake:
         elif direction == "RIGHT":
             self.head_pos[0] += 1
 
-        self.positions.insert(0, self.head_pos)
+        self.positions.insert(0, self.head_pos.copy())
 
         if not grow:
             self.matrix[self.head_pos[0]][self.head_pos[1]] = 1
@@ -87,7 +87,7 @@ class snake:
             ]
 
             if self.matrix[new_pos[0]][new_pos[1]] == 0:
-                self.matrix[new_pos[0]][new_pos[1]] == 2
+                self.matrix[new_pos[0]][new_pos[1]] = 2
                 self.apple_pos = new_pos
                 break
         return new_pos
@@ -109,7 +109,7 @@ class snake:
     def reset(self):
         self.matrix = np.zeros((game_width, game_height), dtype=np.int8)
         self.center = [game_width // 2, game_height // 2]
-        self.head_pos = self.center
+        self.head_pos = self.center.copy()
         self.positions = [self.head_pos]
         self.length = 1
         self.grow = False
