@@ -28,7 +28,7 @@ class snake:
         self.direction = random.choice(directions)
         print(self.direction)  # debug
         self.queued_direction = None
-        self.time_per_tick = 0.5
+        self.time_per_tick = 1
 
     def is_collision(self):
         positions = []

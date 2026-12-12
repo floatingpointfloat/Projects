@@ -20,5 +20,7 @@ if __name__ == "__main__":
                 grow = False
                 if snake.apple_eaten():
                     grow = True
+            else:
+                print("over")
 
         render()
