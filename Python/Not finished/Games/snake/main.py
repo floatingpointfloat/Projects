@@ -28,3 +28,6 @@ if __name__ == "__main__":
 
         else:
             render_game_over()
+
+            if get_inputs():
+                running = True

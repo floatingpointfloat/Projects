@@ -45,6 +45,20 @@ def get_inputs_running():
                 start_time = time.time()
 
 
+def get_inputs():
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT or (
+            event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
+        ):
+            pygame.quit()
+            exit()
+
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE or event.key == pygame.K_r:
+                snake.reset()
+                return True
+
+
 def render_snake():
     screen.fill((0, 0, 0))  # reset the screen to a black color
 
