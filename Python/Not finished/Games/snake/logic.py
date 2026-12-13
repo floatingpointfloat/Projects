@@ -120,7 +120,7 @@ class snake:
         self.apple_pos = self.new_apple()
         self.direction = random.choice(directions)
         self.queued_direction = None
-        self.time_per_tick = 0.5
+        self.time_per_tick = 0.2
 
     def increase_speed(self):
         self.time_per_tick = self.time_per_tick * 0.9
