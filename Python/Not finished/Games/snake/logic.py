@@ -28,7 +28,7 @@ class snake:
         self.direction = random.choice(directions)
         print(self.direction)  # debug
         self.queued_direction = None
-        self.time_per_tick = 1
+        self.time_per_tick = 0.3
 
     def is_collision(self):
         positions = []
@@ -75,11 +75,11 @@ class snake:
         if not grow:
             self.matrix[self.head_pos[0]][self.head_pos[1]] = 1
             self.matrix[self.positions[-1][0]][self.positions[-1][1]] = 0
-            # remove last element
             self.positions.pop()
         elif grow:
             self.matrix[self.head_pos[0]][self.head_pos[1]] = 1
-            # do not remove the last element, this caused the growing
+
+        return True
 
     def new_apple(self) -> list:
         while (

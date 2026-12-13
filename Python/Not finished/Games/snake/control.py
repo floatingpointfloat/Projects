@@ -48,7 +48,7 @@ def render():
     screen.fill((0, 0, 0))  # reset the screen to a black color
 
     # drawing the snake
-    for idx, pos in enumerate(snake.positions):
+    for idx, pos in enumerate(snake.positions, reversed):
         if idx == 0:
             pygame.draw.rect(
                 screen,
@@ -89,10 +89,10 @@ def render():
     pygame.display.flip()
 
 
-def is_tick(start_time=start_time, tick_time=snake.time_per_tick):
-    if time.time() - start_time > tick_time:
-        start_time = None
-        start_time = time.time()
+def is_tick():
+    global start_time
+    now = time.time()
+    if now - start_time >= snake.time_per_tick:
+        start_time = now
         return True
-    else:
-        return False
+    return False
