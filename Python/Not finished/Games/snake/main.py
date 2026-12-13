@@ -12,7 +12,8 @@ if __name__ == "__main__":
             if is_tick():
                 snake.change_direction()
 
-                snake.move(grow=grow)
+                if not snake.move(grow=grow):
+                    running = False
 
                 if snake.is_collision():
                     running = False

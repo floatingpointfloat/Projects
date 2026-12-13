@@ -67,6 +67,9 @@ class snake:
         elif direction == "RIGHT":
             self.head_pos[0] += 1
 
+        if self.walls_collision():
+            return False
+
         self.positions.insert(0, self.head_pos.copy())
 
         if not grow:
