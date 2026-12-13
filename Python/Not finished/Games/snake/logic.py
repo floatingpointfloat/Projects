@@ -21,7 +21,7 @@ class snake:
         self.center = center
         self.head_pos = center.copy()
         self.matrix = matrix
-        self.positions = [self.head_pos]
+        self.positions = [self.head_pos.copy()]
         self.length = 1
         self.grow = False
         self.apple_pos = self.new_apple()
@@ -114,7 +114,7 @@ class snake:
         self.matrix = np.zeros((game_width, game_height), dtype=np.int8)
         self.center = [game_width // 2, game_height // 2]
         self.head_pos = self.center.copy()
-        self.positions = [self.head_pos]
+        self.positions = [self.head_pos.copy()]
         self.length = 1
         self.grow = False
         self.apple_pos = self.new_apple()
