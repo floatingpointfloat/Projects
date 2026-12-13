@@ -45,7 +45,7 @@ def get_inputs_running():
                 start_time = time.time()
 
 
-def render():
+def render_snake():
     screen.fill((0, 0, 0))  # reset the screen to a black color
 
     # drawing the snake
@@ -88,6 +88,10 @@ def render():
     )
 
     pygame.display.flip()
+
+
+def render_game_over():
+    render_snake()
 
 
 def is_tick():

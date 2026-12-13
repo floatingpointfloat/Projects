@@ -23,7 +23,8 @@ if __name__ == "__main__":
                     grow = True
                     snake.new_apple()
                     snake.increase_speed()
-            else:
-                print(9)
 
-        render()
+            render_snake()
+
+        else:
+            render_game_over()
