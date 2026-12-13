@@ -89,6 +89,8 @@ def render_snake():
 
     pygame.display.flip()
 
+    clock.tick(60)
+
 
 def render_game_over():
     render_snake()
