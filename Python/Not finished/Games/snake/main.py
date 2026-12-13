@@ -21,6 +21,8 @@ if __name__ == "__main__":
                 grow = False
                 if snake.apple_eaten():
                     grow = True
+                    snake.new_apple()
+                    snake.increase_speed()
             else:
                 print(9)
 
