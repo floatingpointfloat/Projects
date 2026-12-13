@@ -22,6 +22,6 @@ if __name__ == "__main__":
                 if snake.apple_eaten():
                     grow = True
             else:
-                print("no tick")
+                print(9)
 
         render()

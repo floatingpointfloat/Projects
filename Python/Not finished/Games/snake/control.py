@@ -48,7 +48,7 @@ def render():
     screen.fill((0, 0, 0))  # reset the screen to a black color
 
     # drawing the snake
-    for idx, pos in enumerate(snake.positions, reversed):
+    for idx, pos in reversed(list(enumerate(snake.positions))):
         if idx == 0:
             pygame.draw.rect(
                 screen,
