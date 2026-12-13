@@ -26,9 +26,9 @@ class snake:
         self.grow = False
         self.apple_pos = self.new_apple()
         self.direction = random.choice(directions)
-        print(self.direction)  # debug
         self.queued_direction = None
         self.time_per_tick = 0.2
+        self.score = 0
 
     def is_collision(self):
         positions = []
@@ -121,6 +121,7 @@ class snake:
         self.direction = random.choice(directions)
         self.queued_direction = None
         self.time_per_tick = 0.2
+        self.score = 0
 
     def increase_speed(self):
         self.time_per_tick = self.time_per_tick * 0.9

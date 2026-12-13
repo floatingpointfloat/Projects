@@ -11,6 +11,10 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("snake")
 clock = pygame.time.Clock()
 
+score_font = pygame.font.SysFont(None, 32)
+game_over_font = pygame.font.SysFont(None, 72)
+
+
 snake = snake()
 
 colors = ["#A6E3A1", "#40A02B", "#F38BA8"]
@@ -59,7 +63,8 @@ def get_inputs():
                 return True
 
 
-def render_snake():
+def render_snake(running=True, flip=True):
+    global score_font
     screen.fill((0, 0, 0))  # reset the screen to a black color
 
     # drawing the snake
@@ -101,13 +106,33 @@ def render_snake():
         ),
     )
 
-    pygame.display.flip()
+    # draw the score
+    if running:
+        text_surface = score_font.render(f"Score: {snake.score}", True, (255, 255, 255))
+        screen.blit(text_surface, (10, 10))
 
-    clock.tick(60)
+    if flip:
+        pygame.display.flip()
+        clock.tick(60)
 
 
 def render_game_over():
-    render_snake()
+    render_snake(running=False, flip=False)
+
+    overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+    overlay.fill((0, 0, 0, 150))
+    screen.blit(overlay, (0, 0))
+
+    title = game_over_font.render("Game Over", True, colors[2])
+    score_text = score_font.render(f"Score: {snake.score}", True, (205, 214, 244))
+    hint_text = score_font.render("SPACE oder R für Neustart", True, (205, 214, 244))
+
+    screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 45)))
+    screen.blit(score_text, score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 10)))
+    screen.blit(hint_text, hint_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50)))
+
+    pygame.display.flip()
+    clock.tick(60)
 
 
 def is_tick():
