@@ -88,11 +88,10 @@ def render():
 
     pygame.display.flip()
 
-    clock.tick(60)
-
 
 def is_tick(start_time=start_time, tick_time=snake.time_per_tick):
     if time.time() - start_time > tick_time:
+        start_time = None
         start_time = time.time()
         return True
     else:

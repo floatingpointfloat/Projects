@@ -42,6 +42,7 @@ class snake:
         if len(positions) != len(set(positions)):
             return True  # two identical positions mean a collision with the body of the snake
 
+    def walls_collision(self):
         if (
             self.head_pos[0] < 0
             or self.head_pos[0] >= self.game_width
