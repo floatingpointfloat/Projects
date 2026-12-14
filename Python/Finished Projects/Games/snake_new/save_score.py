@@ -24,5 +24,5 @@ def save_score(score=0):
         return False, old_highscore
 
     with open(SCORE_FILE, "w", encoding="utf-8") as f:
-        f.write(score)
+        f.write(str(score))
         return True, score
