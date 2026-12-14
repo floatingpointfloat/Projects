@@ -15,9 +15,11 @@ if __name__ == "__main__":
 
                 if not snake.move(grow=grow):
                     running = False
+                    stopped_running = True
 
                 if snake.is_collision():
                     running = False
+                    stopped_running = True
 
                 grow = False
                 if snake.apple_eaten():
@@ -29,8 +31,10 @@ if __name__ == "__main__":
             render_snake()
 
         else:
-            new_highscore, highscore = save_score(score=snake.score)
+            if stopped_running:
+                new_highscore, highscore = save_score(score=snake.score)
             render_game_over(new_highscore=new_highscore, highscore=highscore)
+            stopped_running = False
 
             if get_inputs():
                 running = True
