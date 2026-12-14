@@ -6,7 +6,8 @@ import time
 WIDTH, HEIGHT = 700, 700
 while True:
     if WIDTH % game_width != 0:
-        WIDTH, HEIGHT -= 1
+        WIDTH -= 1
+        HEIGHT -= 1
     else:
         break
 
