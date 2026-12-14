@@ -4,7 +4,13 @@ from sys import exit
 import time
 
 WIDTH, HEIGHT = 700, 700
-PIXELS_PER_TILE = WIDTH // game_width
+while True:
+    if WIDTH % game_width != 0:
+        WIDTH, HEIGHT -= 1
+    else:
+        break
+
+PIXELS_PER_TILE = WIDTH / game_width
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
