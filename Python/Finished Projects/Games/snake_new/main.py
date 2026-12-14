@@ -29,7 +29,8 @@ if __name__ == "__main__":
             render_snake()
 
         else:
-            render_game_over()
+            new_highscore, highscore = save_score(score=snake.score)
+            render_game_over(new_highscore=new_highscore, highscore=highscore)
 
             if get_inputs():
                 running = True

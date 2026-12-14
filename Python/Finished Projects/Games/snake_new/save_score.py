@@ -20,7 +20,7 @@ def save_score(score=0):
     global SCORE_FILE
     old_highscore = load_score()
 
-    if not score > old_highscore:
+    if score <= old_highscore:
         return False, old_highscore
 
     with open(SCORE_FILE, "w", encoding="utf-8") as f:

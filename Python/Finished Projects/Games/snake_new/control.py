@@ -123,7 +123,7 @@ def render_snake(running=True, flip=True):
         clock.tick(60)
 
 
-def render_game_over():
+def render_game_over(highscore=0, new_highscore=False):
     render_snake(running=False, flip=False)
 
     overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -131,7 +131,14 @@ def render_game_over():
     screen.blit(overlay, (0, 0))
 
     title = game_over_font.render("Game Over", True, colors[2])
-    score_text = score_font.render(f"Score: {snake.score}", True, (205, 214, 244))
+    if not new_highscore:
+        score_text = score_font.render(
+            f"Score: {snake.score} | Highscore: {highscore}", True, (205, 214, 244)
+        )
+    else:
+        score_text = score_font.render(
+            f"New Highscore! | Score: {snake.score}", True, (205, 214, 244)
+        )
     hint_text = score_font.render("SPACE oder R für Neustart", True, (205, 214, 244))
 
     screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 45)))
