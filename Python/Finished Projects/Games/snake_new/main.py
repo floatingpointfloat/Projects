@@ -1,5 +1,6 @@
 from logic import *
 from control import *
+from save_score import *
 
 grow = False
 running = True
