@@ -119,7 +119,9 @@ def render_snake(running=True, flip=True):
         screen.blit(text_surface, (10, 10))
 
     if flip:
-        pygame.display.set_caption(f"snake | time per tick: {snake.time_per_tick}")
+        pygame.display.set_caption(
+            f"snake | time per tick: {round(snake.time_per_tick, 3)}s"
+        )
         pygame.display.flip()
         clock.tick(60)
 
