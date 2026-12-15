@@ -123,7 +123,7 @@ def render_snake(running=True, flip=True):
             f"snake | time per tick: {round(snake.time_per_tick, 3)}s"
         )
         pygame.display.flip()
-        clock.tick(60)
+        clock.tick(120)
 
 
 def render_game_over(highscore=0, new_highscore=False):
