@@ -139,7 +139,7 @@ def render_game_over(highscore=0, new_highscore=False):
         score_text = score_font.render(
             f"New Highscore! | Score: {snake.score}", True, (205, 214, 244)
         )
-    hint_text = score_font.render("SPACE oder R für Neustart", True, (205, 214, 244))
+    hint_text = score_font.render("SPACE or R für restart", True, (205, 214, 244))
 
     screen.blit(title, title.get_rect(center=(WIDTH // 2, HEIGHT // 2 - 45)))
     screen.blit(score_text, score_text.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 10)))
