@@ -125,3 +125,4 @@ class snake:
 
     def increase_speed(self):
         self.time_per_tick = self.time_per_tick * 0.9
+        print(f"Time per tick: {self.time_per_tick}")
