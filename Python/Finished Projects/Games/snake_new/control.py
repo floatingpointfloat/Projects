@@ -32,9 +32,6 @@ start_time = time.time()
 
 def get_inputs_running():
     global start_time
-    keys = pygame.key.get_pressed()
-    for key in keys:
-        pass
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT or (
