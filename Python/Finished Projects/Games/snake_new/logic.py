@@ -22,12 +22,12 @@ class snake:
         self.head_pos = center.copy()
         self.matrix = matrix
         self.positions = [self.head_pos.copy()]
+        self.time_per_tick = 0.2
         self.length = 1
         self.grow = False
         self.apple_pos = self.new_apple()
         self.direction = random.choice(directions)
         self.queued_direction = None
-        self.time_per_tick = 0.2
         self.score = 0
 
     def is_collision(self):
@@ -85,13 +85,18 @@ class snake:
         while (
             True
         ):  # try to find positions until an empty slot on the board has been found
-            new_pos = [
-                random.randint(0, self.game_width - 1),
-                random.randint(0, self.game_height - 1),
-            ]
+            if self.time_per_tick >= 0.08:
+                new_pos = [
+                    random.randint(0, self.game_width - 1),
+                    random.randint(0, self.game_height - 1),
+                ]
+            else:
+                new_pos = [
+                    random.randint(1, self.game_width - 2),
+                    random.randint(1, self.game_height - 2),
+                ]
 
             if self.matrix[new_pos[0]][new_pos[1]] == 0:
-                self.matrix[new_pos[0]][new_pos[1]] = 2
                 self.apple_pos = new_pos
                 break
         return new_pos
@@ -125,4 +130,4 @@ class snake:
 
     def increase_speed(self):
         self.time_per_tick = self.time_per_tick * 0.9
-        print(f"Time per tick: {self.time_per_tick}")
+        print(f"Time per tick: {round(self.time_per_tick, 4)}s")

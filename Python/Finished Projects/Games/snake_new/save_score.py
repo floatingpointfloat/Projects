@@ -27,3 +27,7 @@ def save_score(score=0):
     with open(SCORE_FILE, "w", encoding="utf-8") as f:
         f.write(str(score))
         return True, score
+
+
+_, highscore = save_score()
+print(f"Initial highscore: {highscore}")
