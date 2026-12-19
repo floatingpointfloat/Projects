@@ -11,7 +11,9 @@ OPTIONS:
     -o, --output      Set the output file path (default: ascii_art.txt).
     -i, --invert      Invert the ASCII character ramp.
     -c, --contrast    Set the image contrast (default: 1.3).
-    -d, --dither      Toggle dithering
+    -d, --dither      Toggle dithering.
+    --html            Export colored ASCII as HTML.
+    --html-output     Set the HTML output file path.
 
 EXAMPLES:
     python ascii.py image.png -w 200
@@ -19,17 +21,21 @@ EXAMPLES:
     python ascii.py image.png -c 1.8
     python ascii.py image.png -w 200 -i -c 1.5 -o output.txt
     python ascii.py image.png -d
+    python ascii.py image.png --html
+    python ascii.py image.png --html -w 200
 
 OUTPUT:
 - The ASCII art is printed in the terminal.
 - The result is automatically copied to the clipboard.
 - The result is saved to a text file.
+- Colored ASCII can additionally be exported as HTML.
 """
 
 from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance, ImageFilter
 from pathlib import Path
 import argparse
 import pyperclip
+import html
 
 # ascii char correction
 FONT_PATH = "C:/Windows/Fonts/cour.ttf"
@@ -43,6 +49,7 @@ CHAR_WIDTH = font.getlength("M")
 CHAR_HEIGHT = ascent + descent
 
 CHAR_ASPECT_RATIO = CHAR_WIDTH / CHAR_HEIGHT
+
 
 # used ascii characters
 ASCII_CHARS = [
@@ -117,8 +124,10 @@ ASCII_CHARS = [
     "@",
     "$",
 ]
+
 DEFAULT_WIDTH = 160
 OUTPUT_FILE = Path("ascii_art.txt")
+HTML_OUTPUT_FILE = Path("ascii_art.html")
 
 
 def load_image(path: str | Path) -> Image.Image:
@@ -130,16 +139,22 @@ def save_ascii(ascii_image: str, output_path: Path) -> None:
     output_path.write_text(ascii_image, encoding="utf-8")
 
 
+def save_html(html_image: str, output_path: Path) -> None:
+    output_path.write_text(html_image, encoding="utf-8")
+
+
 def copy_to_clipboard(ascii_image: str):
     pyperclip.copy(ascii_image)
     print("ASCII-Image copied to clipboard")
 
 
+# Floyd-Steinberg dithering
 def floyd_steinberg_dithering(
     image: Image.Image, ascii_chars: list[str]
 ) -> (
     str
 ):  # preserve the error caused by quantisation and distribute it over the neighbors
+
     width, height = image.size
 
     num_chars = len(ascii_chars)
@@ -200,19 +215,20 @@ def resize_image(image: Image.Image, new_width: int) -> Image.Image:
     print(f"Target width: {new_width}")
 
     width, height = image.size
-    ratio = (
-        height / width
-    )  # find the ratio to allow the height to be adjusted according to the new_width
+
+    ratio = height / width
+
     new_height = int(
         new_width * ratio * CHAR_ASPECT_RATIO
-    )  # the CHAR_ASPECT_RATIO is for the adjustment (should work with monospace fonts?)
+    )  # adjust height according to character aspect ratio
+
     resized_image = image.resize((new_width, max(1, new_height)))
 
     print(f"Output dimensions: {resized_image.size}")
     return resized_image
 
 
-# function that turnes each pixel into grayscale
+# function that turns each pixel into grayscale
 def grayscale(image: Image.Image, contrast: float = 1.0) -> Image.Image:
     image = image.convert("L")
     image = ImageEnhance.Contrast(image).enhance(contrast)
@@ -222,10 +238,11 @@ def grayscale(image: Image.Image, contrast: float = 1.0) -> Image.Image:
 """ASCII conversion"""
 
 
-# function to convert each "grayscaled_pixel" into the corresponding ascii char
+# function to convert each grayscale pixel into the corresponding ASCII char
 def characterize(
     image: Image.Image, ascii_chars: list[str], dithering: bool = False
 ) -> str:
+
     if not ascii_chars:
         raise ValueError("ASCII character list cannot be empty.")
 
@@ -233,9 +250,11 @@ def characterize(
         return floyd_steinberg_dithering(image=image, ascii_chars=ascii_chars)
 
     pixels = image.get_flattened_data()
+
     characters = "".join(
         ascii_chars[pixel * len(ascii_chars) // 256] for pixel in pixels
     )
+
     return characters
 
 
@@ -245,18 +264,93 @@ def convert_to_ascii(
     ascii_chars: list[str] = ASCII_CHARS,
     contrast: float = 1.3,
     dithering: bool = False,
-) -> str:
+) -> tuple[str, Image.Image]:
+
     image = resize_image(image, width)
     print("ASCII-dimension:", image.size)
+
     image = sharpen_image(image=image)
-    image = grayscale(image, contrast=contrast)
-    characters = characterize(image=image, ascii_chars=ascii_chars, dithering=dithering)
+
+    # preserve RGB image for color output
+    color_image = image.copy()
+
+    # create grayscale image for ASCII conversion
+    gray_image = grayscale(image, contrast=contrast)
+
+    characters = characterize(
+        image=gray_image,
+        ascii_chars=ascii_chars,
+        dithering=dithering,
+    )
 
     rows = [
         characters[i : i + width] for i in range(0, len(characters), width)
     ]  # slice the character list into rows
 
-    return "\n".join(rows)
+    ascii_image = "\n".join(rows)
+
+    return ascii_image, color_image
+
+
+"""HTML conversion"""
+
+
+# function to convert ASCII characters into colored HTML
+def create_html_ascii(
+    ascii_image: str,
+    color_image: Image.Image,
+    font_size: int = 8,
+) -> str:
+
+    rows = ascii_image.splitlines()
+
+    html_rows = []
+
+    for y, row in enumerate(rows):
+        html_row = []
+
+        for x, char in enumerate(row):
+
+            # get corresponding RGB pixel
+            r, g, b = color_image.getpixel((x, y))
+
+            # escape special HTML characters
+            html_char = html.escape(char)
+
+            # create colored HTML span
+            html_row.append(
+                f'<span style="color: rgb({r}, {g}, {b});">{html_char}</span>'
+            )
+
+        html_rows.append("".join(html_row))
+
+    # combine rows into HTML document
+    html_content = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Colored ASCII Art</title>
+</head>
+<body>
+<pre style="
+    font-family: 'Courier New', monospace;
+    font-size: {font_size}px;
+    line-height: {font_size}px;
+    white-space: pre;
+    display: inline-block;
+">{chr(10).join(html_rows)}</pre>
+</body>
+</html>
+"""
+
+    return html_content
+
+
+# function to display HTML directly in Google Colab
+def display_html_ascii(html_image: str) -> None:
+    from IPython.display import HTML, display
+
+    display(HTML(html_image))
 
 
 # for the argparser
@@ -272,6 +366,7 @@ def invert_image(toggled: bool, ascii_chars: list[str] = ASCII_CHARS) -> list[st
 
 
 def main():
+
     parser = argparse.ArgumentParser(description="Convert an image into ASCII art.")
 
     parser.add_argument("image", type=Path, help="Path to the input image.")
@@ -293,7 +388,7 @@ def main():
     )
 
     parser.add_argument(
-        "-i", "--invert", action="store_true", help="Invert the ASCII image."
+        "-i", "--invert", action="store_true", help="Invert the ASCII character ramp."
     )
 
     parser.add_argument(
@@ -301,19 +396,34 @@ def main():
         "--contrast",
         type=float,
         default=1.3,
-        help="Contrast enhancement factor (default: 1.3).",
+        help="Image contrast factor (default: 1.3).",
     )
 
     parser.add_argument(
         "-d", "--dither", action="store_true", help="Enable Floyd-Steinberg dithering."
     )
 
+    parser.add_argument(
+        "--html",
+        action="store_true",
+        help="Export colored ASCII as HTML.",
+    )
+
+    parser.add_argument(
+        "--html-output",
+        type=Path,
+        default=HTML_OUTPUT_FILE,
+        help=f"HTML output path (default: {HTML_OUTPUT_FILE}).",
+    )
+
     args = parser.parse_args()
 
     try:
         image = load_image(args.image)
+
         ascii_chars = invert_image(args.invert)
-        ascii_image = convert_to_ascii(
+
+        ascii_image, color_image = convert_to_ascii(
             image,
             width=args.width,
             ascii_chars=ascii_chars,
@@ -327,11 +437,21 @@ def main():
     except ValueError as e:
         parser.error(str(e))
 
+    # print and save ASCII output
     print(ascii_image)
+
     copy_to_clipboard(ascii_image=ascii_image)
 
     save_ascii(ascii_image, args.output)
     print(f"\nSaved to {args.output}")
+
+    # create and save HTML output
+    if args.html:
+        html_image = create_html_ascii(ascii_image, color_image)
+
+        save_html(html_image, args.html_output)
+
+        print(f"Colored HTML saved to {args.html_output}")
 
 
 if __name__ == "__main__":
