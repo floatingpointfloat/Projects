@@ -146,9 +146,6 @@ def resize_image(image: Image.Image, new_width: int) -> Image.Image:
     print(f"Input dimensions: {image.size}")
     print(f"Target width: {new_width}")
 
-    if new_width <= 0:
-        raise ValueError("Image width must be greater than zero.")
-
     width, height = image.size
     ratio = (
         height / width
