@@ -315,7 +315,7 @@ def create_html_ascii(
             r, g, b = color_image.getpixel((x, y))
 
             # escape special HTML characters
-            html_char = html.escape(char)
+            html_char = "&nbsp;" if char == " " else html.escape(char)
 
             # create colored HTML span
             html_row.append(
@@ -338,6 +338,8 @@ def create_html_ascii(
     line-height: {font_size}px;
     white-space: pre;
     display: inline-block;
+    text-align: left;
+    margin: 0;
 ">{chr(10).join(html_rows)}</pre>
 </body>
 </html>
