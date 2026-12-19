@@ -181,48 +181,51 @@ def positive_int(value: str) -> int:
     return number
 
 
+def invert(toggled: bool, ascii_chars: list[str] = ASCII_CHARS) -> list[str]:
+    return ascii_chars[::-1] if toggled else ascii_chars
+
+
 def main(new_width: int = DEFAULT_WIDTH):
-    while True:
-        parser = argparse.ArgumentParser(description="Convert an image into ASCII art.")
+    parser = argparse.ArgumentParser(description="Convert an image into ASCII art.")
 
-        parser.add_argument("image", type=Path, help="Path to the input image.")
+    parser.add_argument("image", type=Path, help="Path to the input image.")
 
-        parser.add_argument(
-            "-w",
-            "--width",
-            type=positive_int,
-            default=DEFAULT_WIDTH,
-            help=f"Width of the ASCII output (default: {DEFAULT_WIDTH}).",
-        )
+    parser.add_argument(
+        "-w",
+        "--width",
+        type=positive_int,
+        default=DEFAULT_WIDTH,
+        help=f"Width of the ASCII output (default: {DEFAULT_WIDTH}).",
+    )
 
-        parser.add_argument(
-            "-o",
-            "--output",
-            type=Path,
-            default=OUTPUT_FILE,
-            help=f"Output file path (default: {OUTPUT_FILE}).",
-        )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=OUTPUT_FILE,
+        help=f"Output file path (default: {OUTPUT_FILE}).",
+    )
 
-        args = parser.parse_args()
+    parser.add_argument(
+        "-i", "--invert", action="store_true", help="Invert the ASCII image."
+    )
+    args = parser.parse_args()
 
-        try:
-            image = load_image(args.image)
-            ascii_image = convert_to_ascii(image, width=args.width)
+    try:
+        image = load_image(args.image)
+        ascii_chars = invert(args.invert)
+        ascii_image = convert_to_ascii(image, width=args.width, ascii_chars=ascii_chars)
 
-        except (OSError, UnidentifiedImageError) as e:
-            parser.error(f"Could not load image: {e}")
+    except (OSError, UnidentifiedImageError) as e:
+        parser.error(f"Could not load image: {e}")
 
-        except ValueError as e:
-            parser.error(str(e))
+    except ValueError as e:
+        parser.error(str(e))
 
-        print(ascii_image)
+    print(ascii_image)
 
-        save_ascii(ascii_image, args.output)
-        print(f"\nSaved to {args.output}")
-
-        restart = input("\nNext image? (Y/n) ")
-        if restart.lower().strip() == "n":
-            break
+    save_ascii(ascii_image, args.output)
+    print(f"\nSaved to {args.output}")
 
 
 if __name__ == "__main__":
