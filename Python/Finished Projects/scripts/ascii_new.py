@@ -1,4 +1,4 @@
-from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance
+from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance, ImageFilter
 from pathlib import Path
 
 # ascii char correction
@@ -15,7 +15,78 @@ CHAR_HEIGHT = ascent + descent
 CHAR_ASPECT_RATIO = CHAR_WIDTH / CHAR_HEIGHT
 
 # used ascii characters
-ASCII_CHARS = [" ", " ", ".", ",", ":", ";", "+", "*", "?", "%", "#", "S", "@"]
+ASCII_CHARS = [
+    " ",
+    ".",
+    "'",
+    "`",
+    "^",
+    '"',
+    ",",
+    ":",
+    ";",
+    "I",
+    "l",
+    "!",
+    "i",
+    ">",
+    "<",
+    "~",
+    "+",
+    "_",
+    "-",
+    "?",
+    "]",
+    "[",
+    "}",
+    "{",
+    "1",
+    ")",
+    "(",
+    "|",
+    "\\",
+    "/",
+    "t",
+    "f",
+    "j",
+    "r",
+    "x",
+    "n",
+    "u",
+    "v",
+    "c",
+    "z",
+    "X",
+    "Y",
+    "U",
+    "J",
+    "C",
+    "L",
+    "Q",
+    "0",
+    "O",
+    "Z",
+    "m",
+    "w",
+    "q",
+    "p",
+    "d",
+    "b",
+    "k",
+    "h",
+    "a",
+    "o",
+    "*",
+    "#",
+    "M",
+    "W",
+    "&",
+    "8",
+    "%",
+    "B",
+    "@",
+    "$",
+]
 DEFAULT_WIDTH = 160
 OUTPUT_FILE = Path("ascii_art.txt")
 
@@ -27,6 +98,14 @@ def load_image(path: str | Path) -> Image.Image:
 
 def save_ascii(ascii_image: str, output_path: Path) -> None:
     output_path.write_text(ascii_image, encoding="utf-8")
+
+
+def sharpen_image(
+    image: Image.Image, radius: float = 1.5, percent: int = 150, threshold: int = 3
+) -> Image.Image:
+    return image.filter(
+        ImageFilter.UnsharpMask(radius=radius, percent=percent, threshold=threshold)
+    )
 
 
 # function that resizes the image to the correct format
@@ -51,7 +130,7 @@ def resize_image(image: Image.Image, new_width: int) -> Image.Image:
 
 
 # function that turnes each pixel into grayscale
-def grayscale(image: Image.Image, contrast: float = 1.5) -> Image.Image:
+def grayscale(image: Image.Image, contrast: float = 1.3) -> Image.Image:
     image = image.convert("L")
     image = ImageEnhance.Contrast(image).enhance(contrast)
     return image
@@ -82,7 +161,8 @@ def convert_to_ascii(
 ) -> str:
     image = resize_image(image, width)
     print("ASCII-dimension:", image.size)
-    image = grayscale(image)
+    image = sharpen_image(image=image)
+    image = grayscale(image, contrast=1.3)
     characters = characterize(image, ascii_chars)
 
     rows = [
