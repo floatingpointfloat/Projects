@@ -1,3 +1,29 @@
+"""
+HOW TO USE:
+- Open the terminal in the script directory.
+- Run the script with the path to the image you want to convert.
+
+BASIC USAGE:
+    python ascii.py image.png
+
+OPTIONS:
+    -w, --width       Set the width of the ASCII output (default: 160).
+    -o, --output      Set the output file path (default: ascii_art.txt).
+    -i, --invert      Invert the ASCII character ramp.
+    -c, --contrast    Set the image contrast (default: 1.3).
+
+EXAMPLES:
+    python ascii.py image.png -w 200
+    python ascii.py image.png -i
+    python ascii.py image.png -c 1.8
+    python ascii.py image.png -w 200 -i -c 1.5 -o output.txt
+
+OUTPUT:
+- The ASCII art is printed in the terminal.
+- The result is automatically copied to the clipboard.
+- The result is saved to a text file.
+"""
+
 from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance, ImageFilter
 from pathlib import Path
 import argparse
