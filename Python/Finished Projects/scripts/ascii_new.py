@@ -95,7 +95,7 @@ OUTPUT_FILE = Path("ascii_art.txt")
 
 def load_image(path: str | Path) -> Image.Image:
     with Image.open(path) as image:
-        return image.copy()
+        return image.convert("RGB")
 
 
 def save_ascii(ascii_image: str, output_path: Path) -> None:
@@ -137,7 +137,7 @@ def resize_image(image: Image.Image, new_width: int) -> Image.Image:
 
 
 # function that turnes each pixel into grayscale
-def grayscale(image: Image.Image, contrast: float = 1.3) -> Image.Image:
+def grayscale(image: Image.Image, contrast: float = 1.0) -> Image.Image:
     image = image.convert("L")
     image = ImageEnhance.Contrast(image).enhance(contrast)
     return image
@@ -164,12 +164,15 @@ def characterize(image: Image.Image, ascii_chars: list[str]) -> str:
 
 
 def convert_to_ascii(
-    image: Image.Image, width: int = DEFAULT_WIDTH, ascii_chars: list[str] = ASCII_CHARS
+    image: Image.Image,
+    width: int = DEFAULT_WIDTH,
+    ascii_chars: list[str] = ASCII_CHARS,
+    contrast: float = 1.3,
 ) -> str:
     image = resize_image(image, width)
     print("ASCII-dimension:", image.size)
     image = sharpen_image(image=image)
-    image = grayscale(image, contrast=1.3)
+    image = grayscale(image, contrast=contrast)
     characters = characterize(image, ascii_chars)
 
     rows = [
@@ -187,11 +190,11 @@ def positive_int(value: str) -> int:
     return number
 
 
-def invert(toggled: bool, ascii_chars: list[str] = ASCII_CHARS) -> list[str]:
+def invert_image(toggled: bool, ascii_chars: list[str] = ASCII_CHARS) -> list[str]:
     return ascii_chars[::-1] if toggled else ascii_chars
 
 
-def main(new_width: int = DEFAULT_WIDTH):
+def main():
     parser = argparse.ArgumentParser(description="Convert an image into ASCII art.")
 
     parser.add_argument("image", type=Path, help="Path to the input image.")
@@ -215,12 +218,23 @@ def main(new_width: int = DEFAULT_WIDTH):
     parser.add_argument(
         "-i", "--invert", action="store_true", help="Invert the ASCII image."
     )
+
+    parser.add_argument(
+        "-c",
+        "--contrast",
+        type=float,
+        default=1.3,
+        help="Contrast enhancement factor (default: 1.3).",
+    )
+
     args = parser.parse_args()
 
     try:
         image = load_image(args.image)
-        ascii_chars = invert(args.invert)
-        ascii_image = convert_to_ascii(image, width=args.width, ascii_chars=ascii_chars)
+        ascii_chars = invert_image(args.invert)
+        ascii_image = convert_to_ascii(
+            image, width=args.width, ascii_chars=ascii_chars, contrast=args.contrast
+        )
 
     except (OSError, UnidentifiedImageError) as e:
         parser.error(f"Could not load image: {e}")
