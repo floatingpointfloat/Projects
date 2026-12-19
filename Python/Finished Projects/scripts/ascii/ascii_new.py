@@ -181,7 +181,7 @@ def floyd_steinberg_dithering(
 
         rows.append("".join(row))
 
-    return "\n".join(rows)
+    return "".join(rows)
 
 
 def sharpen_image(
