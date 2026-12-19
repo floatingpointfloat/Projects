@@ -1,6 +1,7 @@
 from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance, ImageFilter
 from pathlib import Path
 import argparse
+import pyperclip
 
 # ascii char correction
 FONT_PATH = "C:/Windows/Fonts/cour.ttf"
@@ -99,6 +100,11 @@ def load_image(path: str | Path) -> Image.Image:
 
 def save_ascii(ascii_image: str, output_path: Path) -> None:
     output_path.write_text(ascii_image, encoding="utf-8")
+
+
+def copy_to_clipboard(ascii_image: str):
+    pyperclip.copy(ascii_image)
+    print("ASCII-Image copied to clipboard")
 
 
 def sharpen_image(
@@ -223,6 +229,7 @@ def main(new_width: int = DEFAULT_WIDTH):
         parser.error(str(e))
 
     print(ascii_image)
+    copy_to_clipboard(ascii_image=ascii_image)
 
     save_ascii(ascii_image, args.output)
     print(f"\nSaved to {args.output}")
