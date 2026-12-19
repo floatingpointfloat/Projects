@@ -133,6 +133,57 @@ def copy_to_clipboard(ascii_image: str):
     print("ASCII-Image copied to clipboard")
 
 
+def floyd_steinberg_dithering(
+    image: Image.Image, ascii_chars: list[str]
+) -> (
+    str
+):  # preserve the error caused by quantisation and distribute it over the neighbors
+    width, height = image.size
+
+    num_chars = len(ascii_chars)
+    if num_chars < 2:
+        raise ValueError("At least two ASCII characters are required.")
+
+    # create a pixel matrix
+    pixels = [
+        [float(image.getpixel((x, y))) for x in range(width)] for y in range(height)
+    ]
+
+    rows = []
+
+    for y in range(height):
+        row = []
+
+        for x in range(width):
+            old_pixel = max(0, min(255, pixels[y][x]))
+
+            # quantization
+            index = round(old_pixel * (num_chars - 1) / 255)
+            new_pixel = index * 255 / (num_chars - 1)
+
+            row.append(ascii_chars[index])
+
+            # calculate quantization error
+            error = old_pixel - new_pixel
+
+            # distribute the error
+            if x + 1 < width:
+                pixels[y][x + 1] += error * 7 / 16
+
+            if y + 1 < height:
+                if x > 0:
+                    pixels[y + 1][x - 1] += error * 3 / 16
+
+                pixels[y + 1][x] += error * 5 / 16
+
+                if x + 1 < width:
+                    pixels[y + 1][x + 1] += error * 1 / 16
+
+        rows.append("".join(row))
+
+    return "\n".join(rows)
+
+
 def sharpen_image(
     image: Image.Image, radius: float = 1.5, percent: int = 150, threshold: int = 3
 ) -> Image.Image:
@@ -170,16 +221,16 @@ def grayscale(image: Image.Image, contrast: float = 1.0) -> Image.Image:
 
 
 # function to convert each "grayscaled_pixel" into the corresponding ascii char
-def characterize(image: Image.Image, ascii_chars: list[str]) -> str:
+def characterize(
+    image: Image.Image, ascii_chars: list[str], dithering: bool = False
+) -> str:
     if not ascii_chars:
         raise ValueError("ASCII character list cannot be empty.")
 
-    pixels = (
-        image.get_flattened_data()
-    )  # returns a list with the grayscale value of each pixel
+    if dithering:
+        return floyd_steinberg_dithering(image=image, ascii_chars=ascii_chars)
 
-    # transform the pixels into the corresponding ascii char
-    # from the list for each pixel in the created pixel list
+    pixels = image.get_flattened_data()
     characters = "".join(
         ascii_chars[pixel * len(ascii_chars) // 256] for pixel in pixels
     )
@@ -191,12 +242,13 @@ def convert_to_ascii(
     width: int = DEFAULT_WIDTH,
     ascii_chars: list[str] = ASCII_CHARS,
     contrast: float = 1.3,
+    dithering: bool = False,
 ) -> str:
     image = resize_image(image, width)
     print("ASCII-dimension:", image.size)
     image = sharpen_image(image=image)
     image = grayscale(image, contrast=contrast)
-    characters = characterize(image, ascii_chars)
+    characters = characterize(image=image, ascii_chars=ascii_chars, dithering=dithering)
 
     rows = [
         characters[i : i + width] for i in range(0, len(characters), width)
@@ -250,13 +302,21 @@ def main():
         help="Contrast enhancement factor (default: 1.3).",
     )
 
+    parser.add_argument(
+        "-d", "--dither", action="store_true", help="Enable Floyd-Steinberg dithering."
+    )
+
     args = parser.parse_args()
 
     try:
         image = load_image(args.image)
         ascii_chars = invert_image(args.invert)
         ascii_image = convert_to_ascii(
-            image, width=args.width, ascii_chars=ascii_chars, contrast=args.contrast
+            image,
+            width=args.width,
+            ascii_chars=ascii_chars,
+            contrast=args.contrast,
+            dithering=args.dither,
         )
 
     except (OSError, UnidentifiedImageError) as e:
