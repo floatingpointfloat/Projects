@@ -1,5 +1,6 @@
 from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance, ImageFilter
 from pathlib import Path
+import argparse
 
 # ascii char correction
 FONT_PATH = "C:/Windows/Fonts/cour.ttf"
@@ -172,28 +173,52 @@ def convert_to_ascii(
     return "\n".join(rows)
 
 
+# for the argparser
+def positive_int(value: str) -> int:
+    number = int(value)
+    if number <= 0:
+        raise argparse.ArgumentTypeError("Width must be greater than zero.")
+    return number
+
+
 def main(new_width: int = DEFAULT_WIDTH):
     while True:
-        # attempt to open the image from the user input (path)
-        path = input("\nEnter image path: ").strip().strip('"')
+        parser = argparse.ArgumentParser(description="Convert an image into ASCII art.")
+
+        parser.add_argument("image", type=Path, help="Path to the input image.")
+
+        parser.add_argument(
+            "-w",
+            "--width",
+            type=positive_int,
+            default=DEFAULT_WIDTH,
+            help=f"Width of the ASCII output (default: {DEFAULT_WIDTH}).",
+        )
+
+        parser.add_argument(
+            "-o",
+            "--output",
+            type=Path,
+            default=OUTPUT_FILE,
+            help=f"Output file path (default: {OUTPUT_FILE}).",
+        )
+
+        args = parser.parse_args()
+
         try:
-            image = load_image(path=path)
+            image = load_image(args.image)
+            ascii_image = convert_to_ascii(image, width=args.width)
+
         except (OSError, UnidentifiedImageError) as e:
-            print(f"Error {e} when trying to load the image. Is the path correct?")
-            continue
+            parser.error(f"Could not load image: {e}")
 
-        print("Original dimensions:", image.size)
-        print("DEFAULT_WIDTH:", DEFAULT_WIDTH)
-
-        try:
-            ascii_image = convert_to_ascii(image=image, width=new_width)
         except ValueError as e:
-            print(f"Error: {e}")
-            continue
+            parser.error(str(e))
 
         print(ascii_image)
-        save_ascii(ascii_image, OUTPUT_FILE)
-        print(f"\nSaved to {OUTPUT_FILE}")
+
+        save_ascii(ascii_image, args.output)
+        print(f"\nSaved to {args.output}")
 
         restart = input("\nNext image? (Y/n) ")
         if restart.lower().strip() == "n":
