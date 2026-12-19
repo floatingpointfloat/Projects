@@ -1,4 +1,4 @@
-from PIL import Image, UnidentifiedImageError, ImageFont
+from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance
 from pathlib import Path
 
 # ascii char correction
@@ -51,8 +51,10 @@ def resize_image(image: Image.Image, new_width: int) -> Image.Image:
 
 
 # function that turnes each pixel into grayscale
-def grayscale(image: Image.Image) -> Image.Image:
-    return image.convert("L")
+def grayscale(image: Image.Image, contrast: float = 1.5) -> Image.Image:
+    image = image.convert("L")
+    image = ImageEnhance.Contrast(image).enhance(contrast)
+    return image
 
 
 """ASCII conversion"""
