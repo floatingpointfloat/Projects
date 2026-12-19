@@ -127,7 +127,7 @@ ASCII_CHARS = [
 
 DEFAULT_WIDTH = 160
 OUTPUT_FILE = Path("ascii_art.txt")
-HTML_OUTPUT_FILE = Path("ascii_art.html")
+HTML_OUTPUT_FILE = Path("colored_ascii.html")
 
 
 def load_image(path: str | Path) -> Image.Image:
