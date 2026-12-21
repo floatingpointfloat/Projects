@@ -143,6 +143,10 @@ def save_html(html_image: str, output_path: Path) -> None:
     output_path.write_text(html_image, encoding="utf-8")
 
 
+def load_html_ascii(path: str | Path) -> str:
+    return Path(path).read_text(encoding="utf-8")
+
+
 def copy_to_clipboard(ascii_image: str):
     pyperclip.copy(ascii_image)
     print("ASCII-Image copied to clipboard")
