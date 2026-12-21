@@ -297,9 +297,7 @@ def convert_to_ascii(
 
 # function to convert ASCII characters into colored HTML
 def create_html_ascii(
-    ascii_image: str,
-    color_image: Image.Image,
-    font_size: int = 8,
+    ascii_image: str, color_image: Image.Image, font_size: int = 8, inverting=False
 ) -> str:
 
     rows = ascii_image.splitlines()
@@ -317,10 +315,16 @@ def create_html_ascii(
             # escape special HTML characters
             html_char = "&nbsp;" if char == " " else html.escape(char)
 
-            # create colored HTML span
-            html_row.append(
-                f'<span style="color: rgb({r}, {g}, {b});">{html_char}</span>'
-            )
+            if not inverting:
+                # create colored HTML span
+                html_row.append(
+                    f'<span style="color: rgb({r}, {g}, {b});">{html_char}</span>'
+                )
+            else:
+                # create colored HTML span
+                html_row.append(
+                    f'<span style="color: rgb({255 - r}, {255 - g}, {255 - b});">{html_char}</span>'
+                )
 
         html_rows.append("".join(html_row))
 
@@ -449,7 +453,7 @@ def main():
 
     # create and save HTML output
     if args.html:
-        html_image = create_html_ascii(ascii_image, color_image)
+        html_image = create_html_ascii(ascii_image, color_image, inverting=args.invert)
 
         save_html(html_image, args.html_output)
 
