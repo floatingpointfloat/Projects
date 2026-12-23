@@ -112,6 +112,9 @@ def process_frames(capture, video_info, args):
             ascii_image=ascii_image, color_image=color_image
         )
 
+        rendered_frame.save("rendered_frame.png")
+        break
+
 
 # validate positive integers
 def positive_int(value):
@@ -197,11 +200,16 @@ def main():
     if not args.video.is_file():
         raise FileNotFoundError(f"Video not found: {args.video}")
 
-    cap = load_video(args.video)
+    capture = load_video(args.video)
 
-    print("Video opened successfully!")
+    print("\nVideo opened successfully!")
 
-    video_info = get_video_info(cap)
+    video_info = get_video_info(capture)
+
+    if args.fps > video_info["fps"]:
+        raise RuntimeError(
+            "Can't choose more fps than there are already contained in the video."
+        )
 
     #  video information
     print(f"Original FPS: {video_info['fps']:.2f}")
@@ -209,7 +217,9 @@ def main():
     print(f"Resolution: {video_info['width']}x{video_info['height']}")
     print(f"Duration: {video_info['duration']:.2f} seconds")
 
-    cap.release()
+    process_frames(capture=capture, video_info=video_info, args=args)
+
+    capture.release()
 
 
 if __name__ == "__main__":
