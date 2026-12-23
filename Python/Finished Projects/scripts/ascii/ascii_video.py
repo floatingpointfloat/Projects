@@ -5,6 +5,10 @@ import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
+from tqdm import tqdm
+from contextlib import redirect_stdout
+from io import StringIO
+import math
 
 from ascii_color import ASCII_CHARS, convert_to_ascii
 
@@ -105,16 +109,25 @@ def process_frames(capture, video_info, args):
 
     writer = None
 
-    for frame in extract_frames(capture, video_info["fps"], args.fps):
+    total_frames = math.ceil(video_info["frame_count"] * args.fps / video_info["fps"])
+
+    for frame in tqdm(
+        extract_frames(capture, video_info["fps"], args.fps),
+        total=total_frames,
+        desc="Processing frames",
+        unit="frame",
+    ):
         image = Image.fromarray(frame)
 
-        ascii_image, color_image = convert_to_ascii(
-            image=image,
-            width=args.width,
-            ascii_chars=ascii_chars,
-            contrast=args.contrast,
-            dithering=args.dither,
-        )
+        # suppress output from ascii_color
+        with redirect_stdout(StringIO()):
+            ascii_image, color_image = convert_to_ascii(
+                image=image,
+                width=args.width,
+                ascii_chars=ascii_chars,
+                contrast=args.contrast,
+                dithering=args.dither,
+            )
 
         rendered_frame = render_ascii_frame(
             ascii_image=ascii_image, color_image=color_image
@@ -241,6 +254,8 @@ def main():
     print(f"Duration: {video_info['duration']:.2f} seconds")
 
     process_frames(capture=capture, video_info=video_info, args=args)
+
+    print(f"\nFinished processing all frames. Saved under {args.output}")
 
     capture.release()
 

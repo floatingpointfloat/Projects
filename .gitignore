@@ -1,1 +1,7 @@
-.\Python\Finished Projects\scripts\ascii\colored_ascii_video.mp4
+# generated videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+colored_ascii_video.mp4
