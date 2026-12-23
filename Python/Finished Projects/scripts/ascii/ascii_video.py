@@ -115,7 +115,7 @@ def process_frames(capture, video_info, args):
         extract_frames(capture, video_info["fps"], args.fps),
         total=total_frames,
         desc="Processing frames",
-        unit="frame",
+        unit="frames",
     ):
         image = Image.fromarray(frame)
 
