@@ -4,6 +4,7 @@ import cv2
 import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+import numpy as np
 
 from ascii_color import ASCII_CHARS, convert_to_ascii
 
@@ -11,6 +12,8 @@ from ascii_color import ASCII_CHARS, convert_to_ascii
 DEFAULT_WIDTH = 160
 DEFAULT_FPS = 24
 DEFAULT_CONTRAST = 1.3
+
+DEFAULT_OUTPUT_PATH = Path("colored_ascii_video.mp4")
 
 # font settings in order to correctly display the text
 FONT_PATH = "C:/Windows/Fonts/cour.ttf"
@@ -95,7 +98,12 @@ def render_ascii_frame(ascii_image: str, color_image: Image.Image):
 
 # process video frames
 def process_frames(capture, video_info, args):
+    output_path = args.output
+    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+    fps = args.fps
     ascii_chars = ASCII_CHARS[::-1] if args.invert else ASCII_CHARS
+
+    writer = None
 
     for frame in extract_frames(capture, video_info["fps"], args.fps):
         image = Image.fromarray(frame)
@@ -112,8 +120,21 @@ def process_frames(capture, video_info, args):
             ascii_image=ascii_image, color_image=color_image
         )
 
-        rendered_frame.save("rendered_frame.png")
-        break
+        # convert back to bgr for cv2
+        frame = cv2.cvtColor(np.array(rendered_frame), cv2.COLOR_RGB2BGR)
+
+        # initialize the videowriter on first frame
+        if writer is None:
+            frame_size = (frame.shape[1], frame.shape[0])
+            writer = cv2.VideoWriter(str(output_path), fourcc, fps, frame_size)
+            if not writer.isOpened():
+                raise RuntimeError("Unable to startup the cv2 video writer.")
+
+        writer.write(frame)
+
+    # release the system resources (capure is released in main)
+    if writer is not None:
+        writer.release()
 
 
 # validate positive integers
@@ -162,7 +183,7 @@ def parse_args():
         "-o",
         "--output",
         type=Path,
-        default=Path("ascii_video.mp4"),
+        default=DEFAULT_OUTPUT_PATH,
         help="Set the output video path",
     )
 
@@ -206,6 +227,8 @@ def main():
 
     video_info = get_video_info(capture)
 
+    if video_info["fps"] == 0:
+        raise RuntimeError("Faulty video metadata - fps are missing")
     if args.fps > video_info["fps"]:
         raise RuntimeError(
             "Can't choose more fps than there are already contained in the video."
