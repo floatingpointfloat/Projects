@@ -5,3 +5,5 @@
 *.mkv
 
 colored_ascii_video.mp4
+
+.venv
