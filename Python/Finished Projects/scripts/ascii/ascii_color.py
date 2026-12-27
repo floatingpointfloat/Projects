@@ -38,17 +38,22 @@ import pyperclip
 import html
 
 # ascii char correction
-FONT_PATH = "C:/Windows/Fonts/cour.ttf"
 FONT_SIZE = 100
 
-font = ImageFont.truetype(FONT_PATH, FONT_SIZE)
-
-ascent, descent = font.getmetrics()
-
-CHAR_WIDTH = font.getlength("M")
-CHAR_HEIGHT = ascent + descent
-
-CHAR_ASPECT_RATIO = CHAR_WIDTH / CHAR_HEIGHT
+try:
+    font = ImageFont.truetype("C:/Windows/Fonts/cour.ttf", FONT_SIZE)
+    ascent, descent = font.getmetrics()
+    CHAR_ASPECT_RATIO = font.getlength("M") / (ascent + descent)
+except OSError:
+    try:
+        font = ImageFont.truetype(
+            "/usr/share/fonts/liberation-mono-fonts/LiberationMono-Regular.ttf",
+            FONT_SIZE,
+        )
+        ascent, descent = font.getmetrics()
+        CHAR_ASPECT_RATIO = font.getlength("M") / (ascent + descent)
+    except OSError:
+        CHAR_ASPECT_RATIO = 0.53
 
 
 # used ascii characters
