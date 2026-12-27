@@ -34,7 +34,11 @@ OUTPUT:
 from PIL import Image, UnidentifiedImageError, ImageFont, ImageEnhance, ImageFilter
 from pathlib import Path
 import argparse
-import pyperclip
+
+try:
+    import pyperclip
+except:
+    print("Didn't manage to import pyperclip - no clipboard copying in windows")
 import html
 
 # ascii char correction
