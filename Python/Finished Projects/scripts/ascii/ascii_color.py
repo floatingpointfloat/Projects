@@ -160,7 +160,7 @@ def copy_to_clipboard(ascii_image: str):
     try:
         pyperclip.copy(ascii_image)
         print("ASCII-Image copied to clipboard")
-    except pyperclip.PyperclipException as e:
+    except Exception as e:
         print(f"Clipboard copy skipped: {e}")
 
 
