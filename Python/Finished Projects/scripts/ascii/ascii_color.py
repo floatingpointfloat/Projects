@@ -148,8 +148,11 @@ def load_html_ascii(path: str | Path) -> str:
 
 
 def copy_to_clipboard(ascii_image: str):
-    pyperclip.copy(ascii_image)
-    print("ASCII-Image copied to clipboard")
+    try:
+        pyperclip.copy(ascii_image)
+        print("ASCII-Image copied to clipboard")
+    except pyperclip.PyperclipException as e:
+        print(f"Clipboard copy skipped: {e}")
 
 
 # Floyd-Steinberg dithering
